@@ -8,6 +8,10 @@ amber-leaf trail. Each region has its own terrain, colors, varied platform
 routes, and hazards, with checkpoints along the way. Watch out for the flying
 moths: once they spot you, they will chase and hurt you on contact.
 
+Each visit also generates a seeded tile map with ground (`0`), brick
+platforms (`1`), mushroom platforms (`2`), and hazards (`3`). Mushroom
+platforms are spaced apart to avoid repeated or consecutive placements.
+
 ## Play
 
 Play online at [jack11147.github.io/sprout-sunstone](https://jack11147.github.io/sprout-sunstone/).

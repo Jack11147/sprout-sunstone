@@ -38,6 +38,105 @@
     { start: 8650, end: WORLD_WIDTH, name: "THE AMBERLEAF TRAIL", top: "#dbad96", middle: "#edc9a7", bottom: "#f0d7ae", far: "#c99b83", hills: "#ad826f", near: "#87675a", grass: "#8c754b", dirtTop: "#92654d", dirtMid: "#b5835c", dirtBottom: "#765340", trees: "#8a6854" }
   ];
 
+  class LevelGenerator {
+    constructor(seed, tileSize = 48) {
+      this.seed = seed >>> 0 || 1;
+      this.tileSize = tileSize;
+    }
+
+    random() {
+      this.seed = (1664525 * this.seed + 1013904223) >>> 0;
+      return this.seed / 0x100000000;
+    }
+
+    shuffle(values) {
+      for (let i = values.length - 1; i > 0; i--) {
+        const j = Math.floor(this.random() * (i + 1));
+        [values[i], values[j]] = [values[j], values[i]];
+      }
+      return values;
+    }
+
+    generate({ worldWidth, floorY, biomes: regions, platforms: fixedPlatforms, spikes: fixedSpikes }) {
+      const columns = Math.ceil(worldWidth / this.tileSize);
+      const rows = Math.ceil((floorY + this.tileSize) / this.tileSize);
+      const grid = Array.from({ length: rows }, () => Array(columns).fill(null));
+      const generatedPlatforms = [];
+      const generatedSpikes = [];
+      const groundRow = Math.floor(floorY / this.tileSize);
+      let lastMushroomColumn = -Infinity;
+
+      for (const ground of fixedPlatforms.filter(platform => platform.y === floorY)) {
+        for (let column = Math.ceil(ground.x / this.tileSize); column < (ground.x + ground.w) / this.tileSize; column++) {
+          if (column < columns) grid[groundRow][column] = 0;
+        }
+      }
+
+      for (const region of regions) {
+        const firstColumn = Math.ceil((region.start + 180) / this.tileSize);
+        const lastColumn = Math.floor((region.end - 220) / this.tileSize);
+        const candidates = this.shuffle(Array.from(
+          { length: Math.max(0, lastColumn - firstColumn + 1) },
+          (_, index) => firstColumn + index
+        ));
+
+        for (const type of [2, 1, 1]) {
+          let placed = false;
+          const heights = this.shuffle([340, 350, 370, 395, 410]);
+          for (const column of candidates) {
+            const x = column * this.tileSize;
+            const width = (type === 2 ? 3 : 2) * this.tileSize;
+            if (type === 2 && column - lastMushroomColumn < 5) continue;
+            for (const y of heights) {
+              const overlaps = [...fixedPlatforms, ...generatedPlatforms].some(platform => platform.y !== floorY &&
+                x < platform.x + platform.w + 36 && x + width > platform.x - 36 &&
+                Math.abs(y - platform.y) < 70
+              );
+              if (overlaps) continue;
+
+              const surface = type === 2 ? "mushroom" : "brick";
+              generatedPlatforms.push({ x, y, w: width, surface, generated: true });
+              const row = Math.floor(y / this.tileSize);
+              for (let tile = column; tile < column + width / this.tileSize; tile++) {
+                if (grid[row] && tile < columns) grid[row][tile] = type;
+              }
+              if (type === 2) lastMushroomColumn = column;
+              placed = true;
+              break;
+            }
+            if (placed) break;
+          }
+          if (!placed) continue;
+        }
+
+        const groundOptions = fixedPlatforms.filter(platform =>
+          platform.y === floorY && platform.x >= region.start && platform.x + platform.w <= region.end
+        );
+        for (const ground of this.shuffle(groundOptions.slice())) {
+          const hazardWidth = this.tileSize;
+          const minX = Math.ceil((ground.x + 105) / this.tileSize) * this.tileSize;
+          const maxX = Math.floor((ground.x + ground.w - hazardWidth - 105) / this.tileSize) * this.tileSize;
+          if (minX > maxX) continue;
+          const options = [];
+          for (let x = minX; x <= maxX; x += this.tileSize) options.push(x);
+          for (const x of this.shuffle(options)) {
+            const tooClose = [...fixedSpikes, ...generatedSpikes].some(spike =>
+              Math.abs(x - spike.x) < 210
+            );
+            if (tooClose) continue;
+            const column = Math.floor(x / this.tileSize);
+            grid[groundRow][column] = 3;
+            generatedSpikes.push({ x, y: floorY - 22, w: hazardWidth, generated: true });
+            break;
+          }
+          if (generatedSpikes.some(spike => spike.x >= ground.x && spike.x + spike.w <= ground.x + ground.w)) break;
+        }
+      }
+
+      return { grid, platforms: generatedPlatforms, spikes: generatedSpikes };
+    }
+  }
+
   const platforms = [
     { x: 0, y: FLOOR_Y, w: 720 }, { x: 850, y: FLOOR_Y, w: 490 },
     { x: 1460, y: FLOOR_Y, w: 390 }, { x: 1970, y: FLOOR_Y, w: 620 },
@@ -139,6 +238,16 @@
     { x: 6370, active: false },
     { x: 8720, active: false }
   ];
+  const generatedLevel = new LevelGenerator(Date.now() ^ Math.floor(Math.random() * 0xffffffff)).generate({
+    worldWidth: WORLD_WIDTH,
+    floorY: FLOOR_Y,
+    biomes,
+    platforms,
+    spikes
+  });
+  platforms.push(...generatedLevel.platforms);
+  spikes.push(...generatedLevel.spikes);
+
   const input = { left: false, right: false, jump: false };
   const player = { x: 74, y: FLOOR_Y - 44, w: 30, h: 42, vx: 0, vy: 0, grounded: false, facing: 1, coyote: 0, jumpBuffer: 0, invulnerable: 0, anim: 0 };
   const particles = [];
@@ -606,6 +715,37 @@
     const h = HEIGHT - y + 22;
     const isGround = y === FLOOR_Y;
     const biome = getBiomeAt(x + w / 2);
+    if (platform.surface === "mushroom") {
+      ctx.fillStyle = "#f3e5c4";
+      roundRect(x + w * .34, y + 7, w * .32, 38, 9);
+      ctx.fill();
+      ctx.fillStyle = "#bd655d";
+      roundRect(x, y - 5, w, 18, [12, 12, 5, 5]);
+      ctx.fill();
+      ctx.fillStyle = "#fff1d2";
+      for (let spot = 0; spot < 4; spot++) {
+        const spotX = x + w * (.18 + spot * .21);
+        ctx.beginPath(); ctx.ellipse(spotX, y + (spot % 2 ? 2 : 0), 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      return;
+    }
+
+    if (platform.surface === "brick") {
+      const brickFace = ctx.createLinearGradient(0, y, 0, y + 25);
+      brickFace.addColorStop(0, "#d5a56e"); brickFace.addColorStop(1, "#9d704d");
+      ctx.fillStyle = brickFace;
+      roundRect(x, y, w, 25, 4);
+      ctx.fill();
+      ctx.strokeStyle = "#76543b";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 2, y + 2, w - 4, 21);
+      for (let seamX = x + 24; seamX < x + w; seamX += 24) {
+        ctx.beginPath(); ctx.moveTo(seamX, y + 2); ctx.lineTo(seamX, y + 11); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(seamX - 12, y + 12); ctx.lineTo(seamX - 12, y + 22); ctx.stroke();
+      }
+      return;
+    }
+
     const dirt = ctx.createLinearGradient(0, y, 0, HEIGHT);
     dirt.addColorStop(0, isGround ? biome.dirtTop : "#987052");
     dirt.addColorStop(.22, isGround ? biome.dirtMid : "#ae815d");
