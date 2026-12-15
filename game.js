@@ -15,12 +15,18 @@
   const progressLabel = document.getElementById("progress-label");
   const livesDisplay = document.getElementById("lives");
   const soundButton = document.getElementById("sound-button");
+  const characterPicker = document.querySelector(".character-picker");
 
   const WIDTH = 960;
   const HEIGHT = 540;
   const WORLD_WIDTH = 4140;
   const GRAVITY = 0.62;
   const FLOOR_Y = 472;
+  const characters = {
+    pip: { name: "Pip", skin: "#efc69a", hood: "#668e61", leaf: "#8fb978", cape: "#e28c66", boots: "#765346", accent: "#d98772", style: "leaf" },
+    fern: { name: "Fern", skin: "#d99c78", hood: "#467b83", leaf: "#83c2b1", cape: "#758fc0", boots: "#514c68", accent: "#f0d47a", style: "twin" },
+    moss: { name: "Moss", skin: "#f0d0a6", hood: "#9b6949", leaf: "#d7a950", cape: "#78966d", boots: "#624e45", accent: "#e58d70", style: "flower" }
+  };
 
   const platforms = [
     { x: 0, y: FLOOR_Y, w: 760 }, { x: 850, y: FLOOR_Y, w: 520 },
@@ -72,6 +78,18 @@
   let soundOn = false;
   let audioContext = null;
   let best = readBest();
+  let selectedCharacter = "pip";
+
+  function chooseCharacter(id) {
+    if (!characters[id]) return;
+    selectedCharacter = id;
+    characterPicker.querySelectorAll(".character-option").forEach(option => {
+      const selected = option.dataset.character === id;
+      option.classList.toggle("is-selected", selected);
+      option.setAttribute("aria-pressed", String(selected));
+    });
+    overlayCopy.textContent = `${characters[id].name} is ready for a bright new day, a winding trail, and a little adventure.`;
+  }
 
   function readBest() {
     try { return Number(localStorage.getItem("sprout-best") || 0); }
@@ -93,24 +111,28 @@
     stage.classList.add("is-overlay");
     overlay.classList.remove("is-hidden");
     if (mode === "title") {
+      characterPicker.hidden = false;
       overlayKicker.textContent = "A LITTLE PLATFORM ADVENTURE";
       overlayTitle.innerHTML = "The meadow<br>is calling.";
-      overlayCopy.textContent = "A bright new day, a winding trail, and one very brave little sprout.";
+      overlayCopy.textContent = `${characters[selectedCharacter].name} is ready for a bright new day, a winding trail, and a little adventure.`;
       playLabel.textContent = "LET'S GO";
       overlayNote.textContent = "NO DOWNLOAD · JUST PLAY";
     } else if (mode === "paused") {
+      characterPicker.hidden = true;
       overlayKicker.textContent = "TAKE ALL THE TIME YOU NEED";
       overlayTitle.innerHTML = "A moment<br>in the sun.";
       overlayCopy.textContent = "Your trail is right where you left it. Ready when you are.";
       playLabel.textContent = "KEEP GOING";
       overlayNote.textContent = "PRESS ESC TO RESUME";
     } else if (mode === "won") {
+      characterPicker.hidden = true;
       overlayKicker.textContent = "THE SUNSTONE IS HOME";
       overlayTitle.innerHTML = "Well done,<br>little sprout.";
       overlayCopy.textContent = `You brought ${collected} sunshards back to the meadow. What a lovely adventure.`;
       playLabel.textContent = "PLAY AGAIN";
       overlayNote.textContent = `BEST TRAIL: ${best} SUNSHARDS`;
     } else if (mode === "lost") {
+      characterPicker.hidden = true;
       overlayKicker.textContent = "EVERY TRAIL HAS A TURNING";
       overlayTitle.innerHTML = "One more<br>little try?";
       overlayCopy.textContent = "The meadow will be here, and Pip is always ready for another adventure.";
@@ -125,6 +147,14 @@
     overlay.classList.add("is-hidden");
     input.left = false; input.right = false; input.jump = false;
     resetGame();
+    canvas.focus({ preventScroll: true });
+  }
+
+  function resumeGame() {
+    state = "playing";
+    stage.classList.remove("is-overlay");
+    overlay.classList.add("is-hidden");
+    input.left = false; input.right = false; input.jump = false;
     canvas.focus({ preventScroll: true });
   }
 
@@ -322,22 +352,30 @@
     sky.addColorStop(0, "#9cd2dc"); sky.addColorStop(.63, "#c3e8d8"); sky.addColorStop(1, "#e5edc7");
     ctx.fillStyle = sky; ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-    const glow = ctx.createRadialGradient(744, 117, 12, 744, 117, 170);
+    const glow = ctx.createRadialGradient(744, 117, 12, 744, 117, 205);
     glow.addColorStop(0, "#fff3c9c4"); glow.addColorStop(1, "#fff3c900");
     ctx.fillStyle = glow; ctx.fillRect(555, 0, 380, 310);
     ctx.fillStyle = "#ffedb4"; ctx.beginPath(); ctx.arc(744, 117, 38, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#fff8d8"; ctx.beginPath(); ctx.arc(731, 105, 8, 0, Math.PI * 2); ctx.fill();
 
-    drawCloud(150 - cameraX * .09, 105, .9, .7);
-    drawCloud(525 - cameraX * .13, 74, 1.1, .6);
-    drawCloud(895 - cameraX * .08, 155, .75, .8);
-    drawCloud(1100 - cameraX * .1, 113, 1, .6);
+    drawCloud(150 - cameraX * .09 + elapsed * .006, 105, .9, .7);
+    drawCloud(525 - cameraX * .13 + elapsed * .004, 74, 1.1, .6);
+    drawCloud(895 - cameraX * .08 + elapsed * .005, 155, .75, .8);
+    drawCloud(1100 - cameraX * .1 + elapsed * .003, 113, 1, .6);
 
-    ctx.fillStyle = "#8ebfbd";
+    ctx.fillStyle = "#a8c9bf";
+    ctx.beginPath(); ctx.moveTo(0, 328);
+    for (let x = 0; x <= WIDTH + 20; x += 16) {
+      const ridge = 334 + Math.sin((x + cameraX * .12) * .004) * 28 + Math.sin((x + cameraX * .12) * .011) * 12;
+      ctx.lineTo(x, ridge);
+    }
+    ctx.lineTo(WIDTH, HEIGHT); ctx.lineTo(0, HEIGHT); ctx.fill();
+
+    ctx.fillStyle = "#86b6ae";
     ctx.beginPath(); ctx.moveTo(0, 346);
     for (let x = 0; x <= WIDTH + 20; x += 20) ctx.lineTo(x, 338 + Math.sin((x + cameraX * .17) * .006) * 38 + Math.sin((x + cameraX * .17) * .013) * 14);
     ctx.lineTo(WIDTH, HEIGHT); ctx.lineTo(0, HEIGHT); ctx.fill();
-    ctx.fillStyle = "#79aaa4";
+    ctx.fillStyle = "#6f9f94";
     ctx.beginPath(); ctx.moveTo(0, 405);
     for (let x = 0; x <= WIDTH + 20; x += 20) ctx.lineTo(x, 401 + Math.sin((x + cameraX * .3) * .008) * 27 + Math.sin((x + cameraX * .3) * .017) * 12);
     ctx.lineTo(WIDTH, HEIGHT); ctx.lineTo(0, HEIGHT); ctx.fill();
@@ -359,12 +397,20 @@
   function drawDistantTrees() {
     for (let i = 0; i < 13; i++) {
       const x = ((i * 112 - cameraX * .48 + 2200) % 1500 + 1500) % 1500 - 120;
-      const y = 400 + Math.sin(i * 2.8) * 11;
-      ctx.fillStyle = "#618f82";
-      ctx.fillRect(x - 3, y - 25, 7, 35);
-      ctx.beginPath(); ctx.arc(x, y - 30, 21 + (i % 3) * 4, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = i % 2 ? "#79a993" : "#709e8a";
-      ctx.beginPath(); ctx.arc(x - 9, y - 37, 13, 0, Math.PI * 2); ctx.fill();
+      const y = 406 + Math.sin(i * 2.8) * 11;
+      const crown = 19 + (i % 3) * 4;
+      const trunk = ctx.createLinearGradient(x - 4, y - 20, x + 5, y);
+      trunk.addColorStop(0, "#715f53"); trunk.addColorStop(.5, "#a17f62"); trunk.addColorStop(1, "#66584d");
+      ctx.fillStyle = trunk;
+      ctx.beginPath(); ctx.moveTo(x - 4, y + 3); ctx.lineTo(x - 2, y - 29); ctx.lineTo(x + 2, y - 35); ctx.lineTo(x + 5, y + 3); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#648d7d";
+      ctx.beginPath(); ctx.ellipse(x, y - 32, crown, crown * .8, -.12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = i % 2 ? "#79a993" : "#74a38e";
+      ctx.beginPath(); ctx.ellipse(x - 8, y - 39, crown * .64, crown * .53, -.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#9bc0a0";
+      ctx.globalAlpha = .52;
+      ctx.beginPath(); ctx.ellipse(x - 11, y - 43, crown * .3, crown * .21, -.4, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
     }
   }
 
@@ -372,22 +418,7 @@
     ctx.save();
     ctx.translate(-cameraX, 0);
 
-    for (const platform of platforms) {
-      ctx.fillStyle = platform.y === FLOOR_Y ? "#b98862" : "#a87b58";
-      roundRect(platform.x, platform.y, platform.w, HEIGHT - platform.y + 22, platform.y === FLOOR_Y ? 5 : 6);
-      ctx.fill();
-      ctx.fillStyle = platform.y === FLOOR_Y ? "#639456" : "#6e9a5d";
-      roundRect(platform.x, platform.y, platform.w, 12, [5, 5, 0, 0]);
-      ctx.fill();
-      ctx.fillStyle = "#a8ca79";
-      for (let x = platform.x + 8; x < platform.x + platform.w - 5; x += 24) {
-        ctx.beginPath(); ctx.ellipse(x, platform.y + 1, 5, 2.4, Math.sin(x) * .3, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.fillStyle = "#956b50";
-      for (let x = platform.x + 15; x < platform.x + platform.w - 8; x += 57) {
-        ctx.globalAlpha = .45; ctx.fillRect(x, platform.y + 23 + Math.sin(x) * 8, 3, 2); ctx.globalAlpha = 1;
-      }
-    }
+    platforms.forEach(drawTerrain);
 
     drawSpikes();
     drawCheckPoint();
@@ -398,6 +429,58 @@
     drawPlayer();
     drawParticles();
     ctx.restore();
+  }
+
+  function drawTerrain(platform) {
+    const { x, y, w } = platform;
+    const h = HEIGHT - y + 22;
+    const isGround = y === FLOOR_Y;
+    const dirt = ctx.createLinearGradient(0, y, 0, HEIGHT);
+    dirt.addColorStop(0, isGround ? "#a87959" : "#987052");
+    dirt.addColorStop(.22, isGround ? "#bd9069" : "#ae815d");
+    dirt.addColorStop(1, isGround ? "#9b7052" : "#8a654d");
+    ctx.fillStyle = dirt;
+    roundRect(x, y + 5, w, h, isGround ? 5 : 7);
+    ctx.fill();
+
+    ctx.fillStyle = "#527b54";
+    roundRect(x, y, w, 13, [6, 6, 2, 2]);
+    ctx.fill();
+    const turf = ctx.createLinearGradient(0, y, 0, y + 10);
+    turf.addColorStop(0, "#90ad68"); turf.addColorStop(.45, "#729759"); turf.addColorStop(1, "#63864e");
+    ctx.fillStyle = turf;
+    roundRect(x, y, w, 9, [6, 6, 1, 1]);
+    ctx.fill();
+
+    for (let px = x + 13; px < x + w - 9; px += 37) {
+      const seed = Math.abs(Math.sin(px * .19 + y) * 1000);
+      const size = 2 + seed % 3;
+      ctx.fillStyle = seed % 2 > 1 ? "#c4cc8a" : "#aebd78";
+      ctx.globalAlpha = .7;
+      ctx.beginPath(); ctx.ellipse(px, y + 3, size + 2, size, seed, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    for (let px = x + 22; px < x + w - 14; px += 63) {
+      const seed = Math.sin(px * .13 + y * .21);
+      const markY = y + 23 + Math.abs(seed) * Math.max(8, h * .44);
+      const pebble = Math.abs(seed) * 4 + 2;
+      ctx.fillStyle = "#795c48";
+      ctx.globalAlpha = .28;
+      ctx.beginPath(); ctx.ellipse(px, markY, pebble + 3, pebble, seed, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#d1a47a";
+      ctx.globalAlpha = .32;
+      ctx.beginPath(); ctx.ellipse(px - 1, markY - 1, pebble, pebble * .55, seed, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    if (!isGround) {
+      ctx.fillStyle = "#719153";
+      for (let px = x + 9; px < x + w - 6; px += 28) {
+        const height = 3 + Math.abs(Math.sin(px * .3)) * 4;
+        ctx.beginPath(); ctx.moveTo(px - 3, y + 3); ctx.quadraticCurveTo(px - 2, y - height, px, y - height - 1); ctx.quadraticCurveTo(px + 1, y - 2, px + 3, y + 2); ctx.fill();
+      }
+    }
   }
 
   function drawSpikes() {
@@ -418,14 +501,20 @@
       const ground = platforms.some(platform => platform.y === FLOOR_Y && x >= platform.x + 15 && x <= platform.x + platform.w - 15);
       if (!ground || x % 4 === 1) continue;
       const flowerX = x + (x % 3) * 6;
-      ctx.strokeStyle = "#507f55"; ctx.lineWidth = 2;
+      ctx.fillStyle = "#5f8156";
+      ctx.beginPath(); ctx.ellipse(flowerX, FLOOR_Y - 4, 8, 2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#507f55"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(flowerX, FLOOR_Y - 1); ctx.lineTo(flowerX + 1, FLOOR_Y - 13); ctx.stroke();
-      ctx.fillStyle = x % 2 ? "#fff3cf" : "#f7b7a5";
+      ctx.fillStyle = "#82a767";
+      ctx.beginPath(); ctx.ellipse(flowerX - 4, FLOOR_Y - 7, 4, 1.7, -.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(flowerX + 4, FLOOR_Y - 10, 4, 1.7, .5, 0, Math.PI * 2); ctx.fill();
+      const petals = ["#fff3cf", "#f7b7a5", "#e7c8e5"];
+      ctx.fillStyle = petals[Math.abs(Math.floor(x / 54)) % petals.length];
       for (let petal = 0; petal < 5; petal++) {
         const angle = petal * Math.PI * .4;
-        ctx.beginPath(); ctx.ellipse(flowerX + Math.cos(angle) * 4, FLOOR_Y - 14 + Math.sin(angle) * 4, 2.2, 3, angle, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(flowerX + Math.cos(angle) * 3.5, FLOOR_Y - 14 + Math.sin(angle) * 3.5, 2, 3.2, angle, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.fillStyle = "#efcf70"; ctx.beginPath(); ctx.arc(flowerX, FLOOR_Y - 14, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#dcb65c"; ctx.beginPath(); ctx.arc(flowerX, FLOOR_Y - 14, 1.8, 0, Math.PI * 2); ctx.fill();
     }
   }
 
@@ -475,31 +564,44 @@
   function drawPlayer() {
     if (player.invulnerable > 0 && Math.floor(player.invulnerable / 5) % 2 === 0) return;
     const x = player.x, y = player.y;
+    const character = characters[selectedCharacter];
     const running = Math.abs(player.vx) > .5 && player.grounded;
     const legSwing = running ? Math.sin(player.anim * 2) * 3 : 0;
     ctx.save();
     ctx.translate(x + player.w / 2, y);
     ctx.scale(player.facing, 1);
 
-    // Cape and little leaf-shaped hood.
-    ctx.fillStyle = "#e28c66";
+    // Let each meadow friend keep their own colors and signature sprout.
+    ctx.fillStyle = character.cape;
     ctx.beginPath(); ctx.moveTo(-4, 19); ctx.quadraticCurveTo(-17 - Math.abs(player.vx) * 1.2, 23, -13, 36); ctx.quadraticCurveTo(-6, 32, 1, 27); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#668e61";
+    ctx.fillStyle = character.hood;
     ctx.beginPath(); ctx.ellipse(-1, 12, 14, 17, -.12, Math.PI, 0); ctx.lineTo(13, 15); ctx.quadraticCurveTo(10, 21, 4, 22); ctx.lineTo(-8, 23); ctx.quadraticCurveTo(-13, 20, -14, 15); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#8fb978";
-    ctx.beginPath(); ctx.ellipse(-3, 5, 4, 11, -.65, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = character.leaf;
+    if (character.style === "twin") {
+      ctx.beginPath(); ctx.ellipse(-6, 4, 4, 10, -.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(1, 2, 4, 10, .7, 0, Math.PI * 2); ctx.fill();
+    } else if (character.style === "flower") {
+      for (let petal = 0; petal < 5; petal++) {
+        const angle = petal * Math.PI * .4;
+        ctx.beginPath(); ctx.ellipse(-3 + Math.cos(angle) * 4, 3 + Math.sin(angle) * 4, 2.8, 4, angle, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = character.accent;
+      ctx.beginPath(); ctx.arc(-3, 3, 2.2, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.ellipse(-3, 5, 4, 11, -.65, 0, Math.PI * 2); ctx.fill();
+    }
 
     // Round, warm face.
-    ctx.fillStyle = "#efc69a";
+    ctx.fillStyle = character.skin;
     ctx.beginPath(); ctx.ellipse(2, 18, 11, 12, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#34433d";
     ctx.beginPath(); ctx.arc(6, 17, 1.4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#d98772";
+    ctx.fillStyle = character.accent;
     ctx.beginPath(); ctx.arc(10, 21, 1.8, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#fff2dc";
     ctx.beginPath(); ctx.ellipse(1, 14, 3.2, 1.4, -.4, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = "#765346";
+    ctx.fillStyle = character.boots;
     roundRect(-7 + legSwing, 34, 9, 7, 3); ctx.fill();
     roundRect(3 - legSwing, 34, 9, 7, 3); ctx.fill();
     ctx.fillStyle = "#f1d2a7";
@@ -532,19 +634,17 @@
 
   window.addEventListener("keydown", event => {
     const key = event.key.toLowerCase();
-    if (["arrowleft", "arrowright", "arrowup", " "].includes(key)) event.preventDefault();
+    const onButton = event.target instanceof Element && Boolean(event.target.closest("button"));
+    if (["arrowleft", "arrowright", "arrowup", " "].includes(key) && !onButton) event.preventDefault();
     if (key === "arrowleft" || key === "a") setInput("left", true);
     if (key === "arrowright" || key === "d") setInput("right", true);
     if (key === "arrowup" || key === "w" || key === " ") setInput("jump", true);
     if (key === "escape" && state === "playing") setOverlay("paused");
-    else if (key === "escape" && state === "paused") {
-      state = "playing";
-      stage.classList.remove("is-overlay");
-      overlay.classList.add("is-hidden");
-    }
-    if ((key === "enter" || key === " ") && state !== "playing") {
+    else if (key === "escape" && state === "paused") resumeGame();
+    if ((key === "enter" || key === " ") && state !== "playing" && !onButton) {
       event.preventDefault();
-      startGame();
+      if (state === "paused") resumeGame();
+      else startGame();
     }
   });
 
@@ -560,8 +660,14 @@
     if (state === "playing") setOverlay("paused");
   });
 
-  playButton.addEventListener("click", startGame);
+  playButton.addEventListener("click", () => {
+    if (state === "paused") resumeGame();
+    else startGame();
+  });
   document.getElementById("restart-button").addEventListener("click", startGame);
+  characterPicker.querySelectorAll(".character-option").forEach(option => {
+    option.addEventListener("click", () => chooseCharacter(option.dataset.character));
+  });
   soundButton.addEventListener("click", () => {
     soundOn = !soundOn;
     soundButton.setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");

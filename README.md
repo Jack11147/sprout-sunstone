@@ -1,7 +1,8 @@
 # Sprout & the Sunstone
 
-A tiny original browser platform adventure set in the Sunmeadow. Help Pip
-collect sunshards, dodge the meadow critters, and find the way home.
+A tiny original browser platform adventure set in the Sunmeadow. Choose Pip,
+Fern, or Moss; collect sunshards, dodge the meadow critters, and find the way
+home through a more detailed, hand-drawn landscape.
 
 ## Play
 

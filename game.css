@@ -198,6 +198,39 @@ kbd { border: 1px solid #526170; border-radius: 3px; padding: 2px 4px; color: #b
 .overlay-kicker { margin: 3px 0 9px; color: #688271; font: 500 8px var(--mono); letter-spacing: .14em; }
 .overlay-card h2 { margin: 0; font: 600 36px/.99 var(--display); letter-spacing: -.04em; }
 .overlay-copy { max-width: 250px; margin: 12px auto 17px; color: #64727a; font-size: 11px; line-height: 1.6; }
+.character-picker { display: flex; justify-content: center; gap: 12px; margin: 0 auto 15px; }
+.character-option {
+  display: grid;
+  min-width: 66px;
+  justify-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #62726c;
+  background: transparent;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.character-option:hover { transform: translateY(-2px); background: #e7eee1; }
+.character-option.is-selected { border-color: #9dc6a5; background: #e7eee1; color: #315d49; }
+.character-option:focus-visible { outline: 2px solid #398665; outline-offset: 2px; }
+.character-avatar {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 2px solid #ffffffb8;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px #253c2e24;
+  color: #fff3d4;
+  font: 15px var(--sans);
+}
+.avatar-pip { background: linear-gradient(145deg, #95b970, #4e8060); }
+.avatar-fern { background: linear-gradient(145deg, #77b5ad, #467a83); }
+.avatar-moss { background: linear-gradient(145deg, #e1ad61, #bc7658); }
+.character-name { font: 500 7px var(--mono); letter-spacing: .08em; }
+.character-picker[hidden] { display: none; }
 .play-button {
   display: flex;
   width: 100%;
@@ -336,6 +369,15 @@ kbd { border: 1px solid #526170; border-radius: 3px; padding: 2px 4px; color: #b
   .overlay-copy { margin: 7px auto 10px; font-size: 9px; line-height: 1.35; }
   .play-button { min-height: 34px; }
   .overlay-note { display: none; }
+  .overlay { padding: 7px; }
+  .overlay-card { padding: 10px 15px 9px; }
+  .overlay-card h2 { font-size: 24px; }
+  .overlay-copy { margin: 5px auto 7px; font-size: 8px; }
+  .character-picker { gap: 7px; margin-bottom: 8px; }
+  .character-option { min-width: 58px; gap: 2px; padding: 3px 6px; }
+  .character-avatar { width: 25px; height: 25px; font-size: 12px; }
+  .character-name { font-size: 6px; }
+  .play-button { min-height: 30px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
