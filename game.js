@@ -15,11 +15,12 @@
   const progressLabel = document.getElementById("progress-label");
   const livesDisplay = document.getElementById("lives");
   const soundButton = document.getElementById("sound-button");
+  const worldName = document.getElementById("world-name");
   const characterPicker = document.querySelector(".character-picker");
 
   const WIDTH = 960;
   const HEIGHT = 540;
-  const WORLD_WIDTH = 4140;
+  const WORLD_WIDTH = 12050;
   const GRAVITY = 0.62;
   const FLOOR_Y = 472;
   const characters = {
@@ -28,43 +29,113 @@
     moss: { name: "Moss", skin: "#f0d0a6", hood: "#9b6949", leaf: "#d7a950", cape: "#78966d", boots: "#624e45", accent: "#e58d70", style: "flower" }
   };
 
+  const biomes = [
+    { start: 0, end: 2055, name: "THE WILDFLOWER WAY", top: "#9cd2dc", middle: "#c3e8d8", bottom: "#e5edc7", far: "#a8c9bf", hills: "#86b6ae", near: "#6f9f94", grass: "#729759", dirtTop: "#a87959", dirtMid: "#bd9069", dirtBottom: "#9b7052", trees: "#648d7d" },
+    { start: 2055, end: 4040, name: "THE WHISPERING PINES", top: "#83b8bc", middle: "#b2d5c5", bottom: "#d8dfb8", far: "#91b6a6", hills: "#749f91", near: "#597f73", grass: "#567c56", dirtTop: "#725e4c", dirtMid: "#987455", dirtBottom: "#665440", trees: "#476d59" },
+    { start: 4040, end: 6330, name: "GLASSWATER CREEK", top: "#83c9d5", middle: "#b9e2d4", bottom: "#e4e6c1", far: "#a4c9bd", hills: "#73aaa4", near: "#578c88", grass: "#648e64", dirtTop: "#8c7557", dirtMid: "#b09a70", dirtBottom: "#76694f", trees: "#648b7a" },
+    { start: 6330, end: 8650, name: "THE WINDWORN HEIGHTS", top: "#91bdcf", middle: "#c9d8d0", bottom: "#ead6aa", far: "#b6c4b8", hills: "#9aab9e", near: "#7c9182", grass: "#79885c", dirtTop: "#927958", dirtMid: "#b1956a", dirtBottom: "#75664e", trees: "#738877" },
+    { start: 8650, end: WORLD_WIDTH, name: "THE AMBERLEAF TRAIL", top: "#dbad96", middle: "#edc9a7", bottom: "#f0d7ae", far: "#c99b83", hills: "#ad826f", near: "#87675a", grass: "#8c754b", dirtTop: "#92654d", dirtMid: "#b5835c", dirtBottom: "#765340", trees: "#8a6854" }
+  ];
+
   const platforms = [
-    { x: 0, y: FLOOR_Y, w: 760 }, { x: 850, y: FLOOR_Y, w: 520 },
-    { x: 1460, y: FLOOR_Y, w: 510 }, { x: 2055, y: FLOOR_Y, w: 570 },
-    { x: 2705, y: FLOOR_Y, w: 575 }, { x: 3370, y: FLOOR_Y, w: 770 },
+    { x: 0, y: FLOOR_Y, w: 760 }, { x: 850, y: FLOOR_Y, w: 480 },
+    { x: 1460, y: FLOOR_Y, w: 470 }, { x: 2055, y: FLOOR_Y, w: 500 },
+    { x: 2705, y: FLOOR_Y, w: 530 }, { x: 3370, y: FLOOR_Y, w: 500 },
+    { x: 4040, y: FLOOR_Y, w: 470 }, { x: 4650, y: FLOOR_Y, w: 360 },
+    { x: 5135, y: FLOOR_Y, w: 450 }, { x: 5750, y: FLOOR_Y, w: 450 },
+    { x: 6330, y: FLOOR_Y, w: 450 }, { x: 6910, y: FLOOR_Y, w: 430 },
+    { x: 7480, y: FLOOR_Y, w: 470 }, { x: 8080, y: FLOOR_Y, w: 420 },
+    { x: 8650, y: FLOOR_Y, w: 470 }, { x: 9250, y: FLOOR_Y, w: 440 },
+    { x: 9830, y: FLOOR_Y, w: 500 }, { x: 10470, y: FLOOR_Y, w: 430 },
+    { x: 11050, y: FLOOR_Y, w: 400 }, { x: 11590, y: FLOOR_Y, w: 460 },
     { x: 225, y: 386, w: 142 }, { x: 515, y: 323, w: 120 },
     { x: 1010, y: 388, w: 150 }, { x: 1198, y: 325, w: 110 },
     { x: 1600, y: 388, w: 134 }, { x: 1805, y: 322, w: 126 },
-    { x: 2160, y: 392, w: 140 }, { x: 2398, y: 329, w: 126 },
-    { x: 2804, y: 386, w: 142 }, { x: 3028, y: 322, w: 124 },
-    { x: 3492, y: 385, w: 148 }, { x: 3730, y: 320, w: 128 }
+    { x: 2220, y: 390, w: 112 }, { x: 2400, y: 338, w: 150 },
+    { x: 2610, y: 385, w: 126 }, { x: 2910, y: 370, w: 178 },
+    { x: 3155, y: 315, w: 142 }, { x: 3445, y: 365, w: 185 },
+    { x: 3810, y: 325, w: 130 },
+    { x: 4180, y: 390, w: 130 }, { x: 4390, y: 332, w: 165 },
+    { x: 4700, y: 385, w: 128 }, { x: 4920, y: 320, w: 180 },
+    { x: 5220, y: 378, w: 155 }, { x: 5480, y: 310, w: 150 },
+    { x: 5710, y: 375, w: 145 }, { x: 5980, y: 320, w: 170 },
+    { x: 6180, y: 380, w: 120 },
+    { x: 6490, y: 395, w: 145 }, { x: 6700, y: 345, w: 130 },
+    { x: 6900, y: 295, w: 120 }, { x: 7130, y: 385, w: 160 },
+    { x: 7380, y: 330, w: 140 }, { x: 7610, y: 385, w: 130 },
+    { x: 7820, y: 315, w: 165 }, { x: 8120, y: 380, w: 145 },
+    { x: 8370, y: 325, w: 155 },
+    { x: 8760, y: 385, w: 130 }, { x: 8960, y: 330, w: 180 },
+    { x: 9300, y: 382, w: 140 }, { x: 9520, y: 310, w: 160 },
+    { x: 9820, y: 375, w: 185 }, { x: 10120, y: 325, w: 140 },
+    { x: 10495, y: 385, w: 130 }, { x: 10710, y: 335, w: 175 },
+    { x: 11090, y: 378, w: 145 }, { x: 11330, y: 315, w: 160 },
+    { x: 11620, y: 380, w: 155 }
   ];
 
   const shardSpots = [
     [267, 352], [319, 352], [371, 352], [550, 287], [601, 287], [655, 435],
     [931, 435], [1052, 353], [1100, 353], [1248, 291], [1304, 435], [1540, 435],
-    [1640, 354], [1687, 354], [1840, 287], [1888, 287], [1995, 435], [2133, 435],
-    [2202, 358], [2249, 358], [2450, 294], [2500, 294], [2630, 435], [2782, 435],
-    [2848, 352], [2897, 352], [3080, 287], [3129, 287], [3294, 435], [3440, 435],
-    [3540, 351], [3590, 351], [3780, 284], [3830, 284], [3980, 435]
+    [1640, 354], [1687, 354], [1840, 287], [1888, 287], [1995, 435],
+    [2220, 350], [2260, 350], [2450, 295], [2498, 295], [2680, 435],
+    [2960, 333], [3020, 333], [3200, 278], [3250, 278], [3510, 327],
+    [3870, 288], [3920, 288], [4140, 435], [4230, 350], [4280, 350],
+    [4430, 294], [4480, 294], [4780, 435], [4960, 282], [5020, 282],
+    [5280, 340], [5330, 340], [5530, 272], [5580, 272], [5860, 435],
+    [6015, 282], [6065, 282], [6220, 435], [6500, 357], [6550, 357],
+    [6735, 300], [6780, 300], [6930, 250], [6970, 250], [7190, 435],
+    [7410, 285], [7460, 285], [7650, 340], [7700, 340], [7890, 270],
+    [7945, 270], [8190, 435], [8405, 280], [8450, 280], [8710, 435],
+    [8800, 330], [8850, 330], [9020, 284], [9070, 284], [9400, 435],
+    [9570, 265], [9620, 265], [9880, 329], [9930, 329], [10200, 280],
+    [10250, 280], [10530, 435], [10750, 285], [10800, 285], [11150, 322],
+    [11200, 322], [11370, 265], [11420, 265], [11700, 330], [11750, 330],
+    [11920, 435]
   ].map(([x, y], i) => ({ x, y, collected: false, phase: i * .72 }));
 
   const spikes = [
-    { x: 670, y: FLOOR_Y - 22, w: 42 }, { x: 1345, y: FLOOR_Y - 22, w: 42 },
-    { x: 1930, y: FLOOR_Y - 22, w: 42 }, { x: 2570, y: FLOOR_Y - 22, w: 42 },
-    { x: 3225, y: FLOOR_Y - 22, w: 42 }, { x: 3620, y: FLOOR_Y - 22, w: 42 }
+    { x: 670, y: FLOOR_Y - 22, w: 42 }, { x: 1108, y: FLOOR_Y - 22, w: 54 },
+    { x: 1850, y: FLOOR_Y - 22, w: 42 }, { x: 2480, y: FLOOR_Y - 22, w: 42 },
+    { x: 3180, y: FLOOR_Y - 22, w: 48 }, { x: 3760, y: FLOOR_Y - 22, w: 42 },
+    { x: 4420, y: FLOOR_Y - 22, w: 42 }, { x: 4880, y: FLOOR_Y - 22, w: 54 },
+    { x: 5860, y: FLOOR_Y - 22, w: 42 }, { x: 6700, y: FLOOR_Y - 22, w: 48 },
+    { x: 7290, y: FLOOR_Y - 22, w: 42 }, { x: 7890, y: FLOOR_Y - 22, w: 54 },
+    { x: 9060, y: FLOOR_Y - 22, w: 42 }, { x: 9620, y: FLOOR_Y - 22, w: 54 },
+    { x: 10680, y: FLOOR_Y - 22, w: 42 }, { x: 11380, y: FLOOR_Y - 22, w: 48 }
   ];
 
   const enemies = [
     { x: 445, y: FLOOR_Y - 25, min: 405, max: 490, vx: 1.05, alive: true },
     { x: 965, y: FLOOR_Y - 25, min: 906, max: 1055, vx: 1.2, alive: true },
     { x: 1725, y: FLOOR_Y - 25, min: 1647, max: 1875, vx: 1.25, alive: true },
-    { x: 2325, y: FLOOR_Y - 25, min: 2085, max: 2210, vx: 1.35, alive: true },
-    { x: 2880, y: FLOOR_Y - 25, min: 2732, max: 2810, vx: 1.2, alive: true },
-    { x: 3490, y: FLOOR_Y - 25, min: 3410, max: 3535, vx: 1.35, alive: true }
+    { x: 2150, y: FLOOR_Y - 25, min: 2085, max: 2210, vx: 1.35, alive: true },
+    { x: 2770, y: FLOOR_Y - 25, min: 2732, max: 2810, vx: 1.2, alive: true },
+    { x: 3490, y: FLOOR_Y - 25, min: 3410, max: 3535, vx: 1.35, alive: true },
+    { x: 4220, y: FLOOR_Y - 25, min: 4090, max: 4320, vx: 1.25, alive: true },
+    { x: 4820, y: FLOOR_Y - 25, min: 4690, max: 4950, vx: 1.35, alive: true },
+    { x: 5380, y: FLOOR_Y - 25, min: 5200, max: 5520, vx: 1.15, alive: true },
+    { x: 6060, y: FLOOR_Y - 25, min: 5830, max: 6150, vx: 1.45, alive: true },
+    { x: 6600, y: FLOOR_Y - 25, min: 6440, max: 6740, vx: 1.2, alive: true },
+    { x: 7180, y: FLOOR_Y - 25, min: 7000, max: 7330, vx: 1.4, alive: true },
+    { x: 7730, y: FLOOR_Y - 25, min: 7540, max: 7850, vx: 1.3, alive: true },
+    { x: 8420, y: FLOOR_Y - 25, min: 8180, max: 8500, vx: 1.5, alive: true },
+    { x: 8860, y: FLOOR_Y - 25, min: 8700, max: 8990, vx: 1.25, alive: true },
+    { x: 9460, y: FLOOR_Y - 25, min: 9320, max: 9570, vx: 1.45, alive: true },
+    { x: 10080, y: FLOOR_Y - 25, min: 9880, max: 10220, vx: 1.25, alive: true },
+    { x: 10810, y: FLOOR_Y - 25, min: 10550, max: 10890, vx: 1.5, alive: true },
+    { x: 11700, y: FLOOR_Y - 25, min: 11620, max: 11880, vx: 1.35, alive: true },
+    { x: 2500, y: 280, min: 2380, max: 2580, vx: 1.05, alive: true, kind: "moth" },
+    { x: 5450, y: 260, min: 5300, max: 5600, vx: 1.2, alive: true, kind: "moth" },
+    { x: 7440, y: 270, min: 7300, max: 7550, vx: 1.1, alive: true, kind: "moth" },
+    { x: 9630, y: 250, min: 9450, max: 9730, vx: 1.25, alive: true, kind: "moth" },
+    { x: 11280, y: 265, min: 11150, max: 11420, vx: 1.15, alive: true, kind: "moth" }
   ];
 
-  const checkpoint = { x: 2420, active: false };
+  const checkpoints = [
+    { x: 2420, active: false },
+    { x: 6370, active: false },
+    { x: 8720, active: false }
+  ];
   const input = { left: false, right: false, jump: false };
   const player = { x: 74, y: FLOOR_Y - 44, w: 30, h: 42, vx: 0, vy: 0, grounded: false, facing: 1, coyote: 0, jumpBuffer: 0, invulnerable: 0, anim: 0 };
   const particles = [];
@@ -79,6 +150,26 @@
   let audioContext = null;
   let best = readBest();
   let selectedCharacter = "pip";
+
+  function getBiomeAt(x) {
+    return biomes.find(biome => x >= biome.start && x < biome.end) || biomes[biomes.length - 1];
+  }
+
+  function drawCreek() {
+    const water = ctx.createLinearGradient(0, 496, 0, HEIGHT);
+    water.addColorStop(0, "#7fc8c8"); water.addColorStop(1, "#488f9f");
+    ctx.fillStyle = water;
+    ctx.fillRect(4040, 496, 2290, 44);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(4040, 496, 2290, 44); ctx.clip();
+    for (let x = 4040; x < 6330; x += 74) {
+      const y = 505 + Math.sin(x * .02 + elapsed * .001) * 5;
+      ctx.strokeStyle = x % 2 ? "#d2f3df77" : "#e7f2ce66";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 18, y - 3, x + 37, y); ctx.stroke();
+    }
+    ctx.restore();
+  }
 
   function chooseCharacter(id) {
     if (!characters[id]) return;
@@ -161,7 +252,8 @@
   function resetGame() {
     player.x = 74; player.y = FLOOR_Y - player.h; player.vx = 0; player.vy = 0;
     player.grounded = false; player.facing = 1; player.coyote = 0; player.jumpBuffer = 0; player.invulnerable = 0;
-    cameraX = 0; collected = 0; lives = 3; checkpoint.active = false;
+    cameraX = 0; collected = 0; lives = 3;
+    checkpoints.forEach(checkpoint => { checkpoint.active = false; });
     shardSpots.forEach(shard => { shard.collected = false; });
     enemies.forEach(enemy => { enemy.alive = true; });
     particles.length = 0;
@@ -172,8 +264,9 @@
     shardCount.textContent = String(collected).padStart(2, "0");
     livesDisplay.setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"}`);
     [...livesDisplay.children].forEach((heart, index) => heart.classList.toggle("lost", index >= lives));
-    const zone = player.x < 1300 ? "THE WILDFLOWER WAY" : player.x < 2650 ? "THE MOSSY MILE" : "THE SUNSTONE RIDGE";
+    const zone = getBiomeAt(player.x).name;
     progressLabel.textContent = zone;
+    worldName.textContent = zone;
   }
 
   function playTone(frequency, duration = .08, type = "sine", volume = .045) {
@@ -232,7 +325,8 @@
       updateHud();
       return;
     }
-    player.x = checkpoint.active ? checkpoint.x : 74;
+    const lastCheckpoint = [...checkpoints].reverse().find(checkpoint => checkpoint.active);
+    player.x = lastCheckpoint ? lastCheckpoint.x : 74;
     player.y = FLOOR_Y - player.h;
     player.vx = 0; player.vy = 0; player.invulnerable = 100;
     cameraX = Math.max(0, Math.min(WORLD_WIDTH - WIDTH, player.x - WIDTH * .34));
@@ -312,11 +406,12 @@
         playTone(630 + (collected % 4) * 90, .08);
       }
     }
-    if (!checkpoint.active && player.x > 2390) {
+    checkpoints.forEach(checkpoint => {
+      if (checkpoint.active || player.x < checkpoint.x) return;
       checkpoint.active = true;
-      burst(2420, FLOOR_Y - 48, "#a5e8b3", 15);
+      burst(checkpoint.x, FLOOR_Y - 48, "#a5e8b3", 15);
       playTone(520, .15, "sine");
-    }
+    });
 
     enemies.forEach(enemy => {
       if (!enemy.alive) return;
@@ -335,7 +430,7 @@
     const targetCamera = Math.max(0, Math.min(WORLD_WIDTH - WIDTH, player.x - WIDTH * .36));
     cameraX += (targetCamera - cameraX) * Math.min(.13 * step, 1);
     updateHud();
-    if (player.x > 4020) {
+    if (player.x > 11935) {
       saveBest();
       setOverlay("won");
       updateHud();
@@ -348,12 +443,14 @@
   }
 
   function drawBackground() {
+    const biome = getBiomeAt(cameraX + WIDTH / 2);
     const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-    sky.addColorStop(0, "#9cd2dc"); sky.addColorStop(.63, "#c3e8d8"); sky.addColorStop(1, "#e5edc7");
+    sky.addColorStop(0, biome.top); sky.addColorStop(.63, biome.middle); sky.addColorStop(1, biome.bottom);
     ctx.fillStyle = sky; ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
     const glow = ctx.createRadialGradient(744, 117, 12, 744, 117, 205);
-    glow.addColorStop(0, "#fff3c9c4"); glow.addColorStop(1, "#fff3c900");
+    glow.addColorStop(0, biome.name === "THE AMBERLEAF TRAIL" ? "#ffd9a8d1" : "#fff3c9c4");
+    glow.addColorStop(1, "#fff3c900");
     ctx.fillStyle = glow; ctx.fillRect(555, 0, 380, 310);
     ctx.fillStyle = "#ffedb4"; ctx.beginPath(); ctx.arc(744, 117, 38, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#fff8d8"; ctx.beginPath(); ctx.arc(731, 105, 8, 0, Math.PI * 2); ctx.fill();
@@ -363,7 +460,7 @@
     drawCloud(895 - cameraX * .08 + elapsed * .005, 155, .75, .8);
     drawCloud(1100 - cameraX * .1 + elapsed * .003, 113, 1, .6);
 
-    ctx.fillStyle = "#a8c9bf";
+    ctx.fillStyle = biome.far;
     ctx.beginPath(); ctx.moveTo(0, 328);
     for (let x = 0; x <= WIDTH + 20; x += 16) {
       const ridge = 334 + Math.sin((x + cameraX * .12) * .004) * 28 + Math.sin((x + cameraX * .12) * .011) * 12;
@@ -371,11 +468,11 @@
     }
     ctx.lineTo(WIDTH, HEIGHT); ctx.lineTo(0, HEIGHT); ctx.fill();
 
-    ctx.fillStyle = "#86b6ae";
+    ctx.fillStyle = biome.hills;
     ctx.beginPath(); ctx.moveTo(0, 346);
     for (let x = 0; x <= WIDTH + 20; x += 20) ctx.lineTo(x, 338 + Math.sin((x + cameraX * .17) * .006) * 38 + Math.sin((x + cameraX * .17) * .013) * 14);
     ctx.lineTo(WIDTH, HEIGHT); ctx.lineTo(0, HEIGHT); ctx.fill();
-    ctx.fillStyle = "#6f9f94";
+    ctx.fillStyle = biome.near;
     ctx.beginPath(); ctx.moveTo(0, 405);
     for (let x = 0; x <= WIDTH + 20; x += 20) ctx.lineTo(x, 401 + Math.sin((x + cameraX * .3) * .008) * 27 + Math.sin((x + cameraX * .3) * .017) * 12);
     ctx.lineTo(WIDTH, HEIGHT); ctx.lineTo(0, HEIGHT); ctx.fill();
@@ -395,6 +492,7 @@
   }
 
   function drawDistantTrees() {
+    const biome = getBiomeAt(cameraX + WIDTH / 2);
     for (let i = 0; i < 13; i++) {
       const x = ((i * 112 - cameraX * .48 + 2200) % 1500 + 1500) % 1500 - 120;
       const y = 406 + Math.sin(i * 2.8) * 11;
@@ -403,14 +501,30 @@
       trunk.addColorStop(0, "#715f53"); trunk.addColorStop(.5, "#a17f62"); trunk.addColorStop(1, "#66584d");
       ctx.fillStyle = trunk;
       ctx.beginPath(); ctx.moveTo(x - 4, y + 3); ctx.lineTo(x - 2, y - 29); ctx.lineTo(x + 2, y - 35); ctx.lineTo(x + 5, y + 3); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#648d7d";
-      ctx.beginPath(); ctx.ellipse(x, y - 32, crown, crown * .8, -.12, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = i % 2 ? "#79a993" : "#74a38e";
-      ctx.beginPath(); ctx.ellipse(x - 8, y - 39, crown * .64, crown * .53, -.3, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#9bc0a0";
-      ctx.globalAlpha = .52;
-      ctx.beginPath(); ctx.ellipse(x - 11, y - 43, crown * .3, crown * .21, -.4, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
+      if (biome.name === "THE WHISPERING PINES") {
+        ctx.fillStyle = i % 2 ? "#527e65" : biome.trees;
+        for (let tier = 0; tier < 3; tier++) {
+          const tierY = y - 24 - tier * 13;
+          const halfWidth = 19 - tier * 4;
+          ctx.beginPath(); ctx.moveTo(x, tierY - 18); ctx.lineTo(x - halfWidth, tierY + 9); ctx.lineTo(x + halfWidth, tierY + 9); ctx.closePath(); ctx.fill();
+        }
+        ctx.strokeStyle = "#a3bd8b88"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x, y - 47); ctx.lineTo(x - 8, y - 28); ctx.moveTo(x, y - 35); ctx.lineTo(x + 9, y - 16); ctx.stroke();
+      } else if (biome.name === "THE WINDWORN HEIGHTS") {
+        ctx.fillStyle = i % 3 === 0 ? "#7a8a78" : "#8a9580";
+        ctx.beginPath(); ctx.moveTo(x - crown, y + 3); ctx.lineTo(x - crown * .55, y - 23); ctx.lineTo(x - 3, y - 39 - (i % 3) * 4); ctx.lineTo(x + crown * .18, y - 22); ctx.lineTo(x + crown, y + 3); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#d4d0b188";
+        ctx.beginPath(); ctx.moveTo(x - 3, y - 39 - (i % 3) * 4); ctx.lineTo(x + 3, y - 25); ctx.lineTo(x - 4, y - 28); ctx.closePath(); ctx.fill();
+      } else {
+        ctx.fillStyle = biome.trees;
+        ctx.beginPath(); ctx.ellipse(x, y - 32, crown, crown * .8, -.12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = i % 2 ? biome.hills : biome.trees;
+        ctx.beginPath(); ctx.ellipse(x - 8, y - 39, crown * .64, crown * .53, -.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = biome.name === "THE AMBERLEAF TRAIL" ? "#f5d09c" : "#9bc0a0";
+        ctx.globalAlpha = .52;
+        ctx.beginPath(); ctx.ellipse(x - 11, y - 43, crown * .3, crown * .21, -.4, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
     }
   }
 
@@ -418,10 +532,11 @@
     ctx.save();
     ctx.translate(-cameraX, 0);
 
+    drawCreek();
     platforms.forEach(drawTerrain);
 
     drawSpikes();
-    drawCheckPoint();
+    drawCheckPoints();
     drawFlowers();
     drawShards();
     drawEnemies();
@@ -435,19 +550,20 @@
     const { x, y, w } = platform;
     const h = HEIGHT - y + 22;
     const isGround = y === FLOOR_Y;
+    const biome = getBiomeAt(x + w / 2);
     const dirt = ctx.createLinearGradient(0, y, 0, HEIGHT);
-    dirt.addColorStop(0, isGround ? "#a87959" : "#987052");
-    dirt.addColorStop(.22, isGround ? "#bd9069" : "#ae815d");
-    dirt.addColorStop(1, isGround ? "#9b7052" : "#8a654d");
+    dirt.addColorStop(0, isGround ? biome.dirtTop : "#987052");
+    dirt.addColorStop(.22, isGround ? biome.dirtMid : "#ae815d");
+    dirt.addColorStop(1, isGround ? biome.dirtBottom : "#8a654d");
     ctx.fillStyle = dirt;
     roundRect(x, y + 5, w, h, isGround ? 5 : 7);
     ctx.fill();
 
-    ctx.fillStyle = "#527b54";
+    ctx.fillStyle = biome.grass;
     roundRect(x, y, w, 13, [6, 6, 2, 2]);
     ctx.fill();
     const turf = ctx.createLinearGradient(0, y, 0, y + 10);
-    turf.addColorStop(0, "#90ad68"); turf.addColorStop(.45, "#729759"); turf.addColorStop(1, "#63864e");
+    turf.addColorStop(0, biome.grass); turf.addColorStop(.45, biome.grass); turf.addColorStop(1, "#63864e");
     ctx.fillStyle = turf;
     roundRect(x, y, w, 9, [6, 6, 1, 1]);
     ctx.fill();
@@ -475,7 +591,7 @@
     }
 
     if (!isGround) {
-      ctx.fillStyle = "#719153";
+      ctx.fillStyle = biome.grass;
       for (let px = x + 9; px < x + w - 6; px += 28) {
         const height = 3 + Math.abs(Math.sin(px * .3)) * 4;
         ctx.beginPath(); ctx.moveTo(px - 3, y + 3); ctx.quadraticCurveTo(px - 2, y - height, px, y - height - 1); ctx.quadraticCurveTo(px + 1, y - 2, px + 3, y + 2); ctx.fill();
@@ -535,6 +651,19 @@
       if (!enemy.alive) continue;
       const bob = Math.sin(elapsed * .012 + enemy.x) * 1.4;
       ctx.save(); ctx.translate(enemy.x, enemy.y + bob);
+      if (enemy.kind === "moth") {
+        const flap = Math.sin(elapsed * .025 + enemy.x) * .35;
+        ctx.fillStyle = "#f4e3bf";
+        ctx.beginPath(); ctx.ellipse(-8, -3, 10, 5, -flap, 0, Math.PI * 2); ctx.ellipse(8, -3, 10, 5, flap, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#dba970";
+        ctx.beginPath(); ctx.ellipse(-8, -3, 5, 2, -flap, 0, Math.PI * 2); ctx.ellipse(8, -3, 5, 2, flap, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#765f4b";
+        ctx.beginPath(); ctx.ellipse(0, -3, 3, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff8dc";
+        ctx.beginPath(); ctx.arc(-1, -6, 1, 0, Math.PI * 2); ctx.arc(1, -6, 1, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        continue;
+      }
       ctx.fillStyle = "#805e49";
       ctx.beginPath(); ctx.ellipse(0, -8, 13, 11, 0, Math.PI, 0); ctx.lineTo(13, 0); ctx.ellipse(0, 0, 13, 5, 0, 0, Math.PI); ctx.fill();
       ctx.fillStyle = "#a9805c";
@@ -545,16 +674,18 @@
     }
   }
 
-  function drawCheckPoint() {
-    const x = 2420;
-    ctx.fillStyle = "#765f4b"; ctx.fillRect(x, FLOOR_Y - 60, 5, 59);
-    ctx.fillStyle = checkpoint.active ? "#ecb85c" : "#adc89a";
-    ctx.beginPath(); ctx.moveTo(x + 5, FLOOR_Y - 58); ctx.lineTo(x + 29, FLOOR_Y - 49); ctx.lineTo(x + 5, FLOOR_Y - 40); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#fff3d4"; ctx.beginPath(); ctx.arc(x + 2.5, FLOOR_Y - 62, 4, 0, Math.PI * 2); ctx.fill();
+  function drawCheckPoints() {
+    for (const checkpoint of checkpoints) {
+      const x = checkpoint.x;
+      ctx.fillStyle = "#765f4b"; ctx.fillRect(x, FLOOR_Y - 60, 5, 59);
+      ctx.fillStyle = checkpoint.active ? "#ecb85c" : "#adc89a";
+      ctx.beginPath(); ctx.moveTo(x + 5, FLOOR_Y - 58); ctx.lineTo(x + 29, FLOOR_Y - 49); ctx.lineTo(x + 5, FLOOR_Y - 40); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fff3d4"; ctx.beginPath(); ctx.arc(x + 2.5, FLOOR_Y - 62, 4, 0, Math.PI * 2); ctx.fill();
+    }
   }
 
   function drawGoal() {
-    const x = 4030;
+    const x = 11940;
     ctx.fillStyle = "#6b594b"; ctx.fillRect(x, FLOOR_Y - 74, 6, 73);
     ctx.fillStyle = "#d98a70"; ctx.beginPath(); ctx.moveTo(x + 6, FLOOR_Y - 72); ctx.lineTo(x + 52, FLOOR_Y - 57); ctx.lineTo(x + 6, FLOOR_Y - 42); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#fff3d4"; ctx.font = "16px sans-serif"; ctx.fillText("✦", x + 17, FLOOR_Y - 53);
