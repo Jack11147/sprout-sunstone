@@ -16,6 +16,7 @@
   const livesDisplay = document.getElementById("lives");
   const soundButton = document.getElementById("sound-button");
   const worldName = document.getElementById("world-name");
+  const zoneToast = document.getElementById("zone-toast");
   const characterPicker = document.querySelector(".character-picker");
 
   const WIDTH = 960;
@@ -38,39 +39,41 @@
   ];
 
   const platforms = [
-    { x: 0, y: FLOOR_Y, w: 760 }, { x: 850, y: FLOOR_Y, w: 480 },
-    { x: 1460, y: FLOOR_Y, w: 470 }, { x: 2055, y: FLOOR_Y, w: 500 },
-    { x: 2705, y: FLOOR_Y, w: 530 }, { x: 3370, y: FLOOR_Y, w: 500 },
-    { x: 4040, y: FLOOR_Y, w: 470 }, { x: 4650, y: FLOOR_Y, w: 360 },
-    { x: 5135, y: FLOOR_Y, w: 450 }, { x: 5750, y: FLOOR_Y, w: 450 },
-    { x: 6330, y: FLOOR_Y, w: 450 }, { x: 6910, y: FLOOR_Y, w: 430 },
-    { x: 7480, y: FLOOR_Y, w: 470 }, { x: 8080, y: FLOOR_Y, w: 420 },
-    { x: 8650, y: FLOOR_Y, w: 470 }, { x: 9250, y: FLOOR_Y, w: 440 },
-    { x: 9830, y: FLOOR_Y, w: 500 }, { x: 10470, y: FLOOR_Y, w: 430 },
-    { x: 11050, y: FLOOR_Y, w: 400 }, { x: 11590, y: FLOOR_Y, w: 460 },
-    { x: 225, y: 386, w: 142 }, { x: 515, y: 323, w: 120 },
-    { x: 1010, y: 388, w: 150 }, { x: 1198, y: 325, w: 110 },
-    { x: 1600, y: 388, w: 134 }, { x: 1805, y: 322, w: 126 },
-    { x: 2220, y: 390, w: 112 }, { x: 2400, y: 338, w: 150 },
-    { x: 2610, y: 385, w: 126 }, { x: 2910, y: 370, w: 178 },
-    { x: 3155, y: 315, w: 142 }, { x: 3445, y: 365, w: 185 },
-    { x: 3810, y: 325, w: 130 },
-    { x: 4180, y: 390, w: 130 }, { x: 4390, y: 332, w: 165 },
-    { x: 4700, y: 385, w: 128 }, { x: 4920, y: 320, w: 180 },
-    { x: 5220, y: 378, w: 155 }, { x: 5480, y: 310, w: 150 },
-    { x: 5710, y: 375, w: 145 }, { x: 5980, y: 320, w: 170 },
-    { x: 6180, y: 380, w: 120 },
-    { x: 6490, y: 395, w: 145 }, { x: 6700, y: 345, w: 130 },
-    { x: 6900, y: 295, w: 120 }, { x: 7130, y: 385, w: 160 },
-    { x: 7380, y: 330, w: 140 }, { x: 7610, y: 385, w: 130 },
-    { x: 7820, y: 315, w: 165 }, { x: 8120, y: 380, w: 145 },
-    { x: 8370, y: 325, w: 155 },
-    { x: 8760, y: 385, w: 130 }, { x: 8960, y: 330, w: 180 },
-    { x: 9300, y: 382, w: 140 }, { x: 9520, y: 310, w: 160 },
-    { x: 9820, y: 375, w: 185 }, { x: 10120, y: 325, w: 140 },
-    { x: 10495, y: 385, w: 130 }, { x: 10710, y: 335, w: 175 },
-    { x: 11090, y: 378, w: 145 }, { x: 11330, y: 315, w: 160 },
-    { x: 11620, y: 380, w: 155 }
+    { x: 0, y: FLOOR_Y, w: 720 }, { x: 850, y: FLOOR_Y, w: 490 },
+    { x: 1460, y: FLOOR_Y, w: 390 }, { x: 1970, y: FLOOR_Y, w: 620 },
+    { x: 2705, y: FLOOR_Y, w: 485 }, { x: 3355, y: FLOOR_Y, w: 540 },
+    { x: 4040, y: FLOOR_Y, w: 420 }, { x: 4650, y: FLOOR_Y, w: 390 },
+    { x: 5135, y: FLOOR_Y, w: 510 }, { x: 5750, y: FLOOR_Y, w: 400 },
+    { x: 6330, y: FLOOR_Y, w: 440 }, { x: 6910, y: FLOOR_Y, w: 390 },
+    { x: 7490, y: FLOOR_Y, w: 460 },     { x: 8080, y: FLOOR_Y, w: 420 },
+    { x: 8680, y: FLOOR_Y, w: 500 }, { x: 9250, y: FLOOR_Y, w: 440 },
+    { x: 9850, y: FLOOR_Y, w: 460 }, { x: 10490, y: FLOOR_Y, w: 420 },
+    { x: 11050, y: FLOOR_Y, w: 380 }, { x: 11590, y: FLOOR_Y, w: 460 },
+    { x: 225, y: 395, w: 140 }, { x: 460, y: 335, w: 110 },
+    { x: 665, y: 285, w: 104 }, { x: 980, y: 405, w: 175 },
+    { x: 1180, y: 350, w: 120 }, { x: 1390, y: 300, w: 140 },
+    { x: 1650, y: 385, w: 160 }, { x: 1870, y: 325, w: 115 },
+    { x: 2140, y: 410, w: 102 }, { x: 2310, y: 355, w: 112 },
+    { x: 2505, y: 300, w: 100 }, { x: 2725, y: 350, w: 155 },
+    { x: 2995, y: 400, w: 115 }, { x: 3190, y: 330, w: 135 },
+    { x: 3445, y: 375, w: 178 }, { x: 3785, y: 305, w: 138 },
+    { x: 4100, y: 400, w: 132 }, { x: 4310, y: 330, w: 140 },
+    { x: 4540, y: 385, w: 118 }, { x: 4750, y: 295, w: 150 },
+    { x: 5010, y: 380, w: 126 }, { x: 5225, y: 315, w: 145 },
+    { x: 5460, y: 395, w: 115 }, { x: 5665, y: 285, w: 155 },
+    { x: 5930, y: 355, w: 128 }, { x: 6155, y: 310, w: 146 },
+    { x: 6460, y: 400, w: 132 }, { x: 6650, y: 350, w: 118 },
+    { x: 6840, y: 285, w: 108 }, { x: 7060, y: 340, w: 172 },
+    { x: 7330, y: 395, w: 118 }, { x: 7520, y: 360, w: 136 },
+    { x: 7750, y: 280, w: 115 }, { x: 7980, y: 350, w: 154 },
+    { x: 8250, y: 410, w: 132 }, { x: 8450, y: 335, w: 145 },
+    { x: 8740, y: 405, w: 118 }, { x: 8930, y: 350, w: 155 },
+    { x: 9190, y: 300, w: 130 }, { x: 9430, y: 385, w: 175 },
+    { x: 9710, y: 410, w: 125 }, { x: 9920, y: 345, w: 145 },
+    { x: 10165, y: 285, w: 115 }, { x: 10400, y: 370, w: 152 },
+    { x: 10680, y: 405, w: 120 }, { x: 10880, y: 340, w: 145 },
+    { x: 11120, y: 290, w: 112 }, { x: 11350, y: 360, w: 160 },
+    { x: 11630, y: 400, w: 145 }
   ];
 
   const shardSpots = [
@@ -95,11 +98,11 @@
 
   const spikes = [
     { x: 670, y: FLOOR_Y - 22, w: 42 }, { x: 1108, y: FLOOR_Y - 22, w: 54 },
-    { x: 1850, y: FLOOR_Y - 22, w: 42 }, { x: 2480, y: FLOOR_Y - 22, w: 42 },
-    { x: 3180, y: FLOOR_Y - 22, w: 48 }, { x: 3760, y: FLOOR_Y - 22, w: 42 },
-    { x: 4420, y: FLOOR_Y - 22, w: 42 }, { x: 4880, y: FLOOR_Y - 22, w: 54 },
+    { x: 1750, y: FLOOR_Y - 22, w: 42 }, { x: 2480, y: FLOOR_Y - 22, w: 42 },
+    { x: 3120, y: FLOOR_Y - 22, w: 48 }, { x: 3760, y: FLOOR_Y - 22, w: 42 },
+    { x: 4400, y: FLOOR_Y - 22, w: 42 }, { x: 4880, y: FLOOR_Y - 22, w: 54 },
     { x: 5860, y: FLOOR_Y - 22, w: 42 }, { x: 6700, y: FLOOR_Y - 22, w: 48 },
-    { x: 7290, y: FLOOR_Y - 22, w: 42 }, { x: 7890, y: FLOOR_Y - 22, w: 54 },
+    { x: 7250, y: FLOOR_Y - 22, w: 42 }, { x: 7890, y: FLOOR_Y - 22, w: 54 },
     { x: 9060, y: FLOOR_Y - 22, w: 42 }, { x: 9620, y: FLOOR_Y - 22, w: 54 },
     { x: 10680, y: FLOOR_Y - 22, w: 42 }, { x: 11380, y: FLOOR_Y - 22, w: 48 }
   ];
@@ -124,11 +127,11 @@
     { x: 10080, y: FLOOR_Y - 25, min: 9880, max: 10220, vx: 1.25, alive: true },
     { x: 10810, y: FLOOR_Y - 25, min: 10550, max: 10890, vx: 1.5, alive: true },
     { x: 11700, y: FLOOR_Y - 25, min: 11620, max: 11880, vx: 1.35, alive: true },
-    { x: 2500, y: 280, min: 2380, max: 2580, vx: 1.05, alive: true, kind: "moth" },
-    { x: 5450, y: 260, min: 5300, max: 5600, vx: 1.2, alive: true, kind: "moth" },
-    { x: 7440, y: 270, min: 7300, max: 7550, vx: 1.1, alive: true, kind: "moth" },
-    { x: 9630, y: 250, min: 9450, max: 9730, vx: 1.25, alive: true, kind: "moth" },
-    { x: 11280, y: 265, min: 11150, max: 11420, vx: 1.15, alive: true, kind: "moth" }
+    { x: 2500, y: 280, homeX: 2500, homeY: 280, vx: 0, vy: 0, phase: .2, alive: true, kind: "moth" },
+    { x: 5450, y: 260, homeX: 5450, homeY: 260, vx: 0, vy: 0, phase: 1.3, alive: true, kind: "moth" },
+    { x: 7440, y: 270, homeX: 7440, homeY: 270, vx: 0, vy: 0, phase: 2.4, alive: true, kind: "moth" },
+    { x: 9630, y: 250, homeX: 9630, homeY: 250, vx: 0, vy: 0, phase: 3.1, alive: true, kind: "moth" },
+    { x: 11280, y: 265, homeX: 11280, homeY: 265, vx: 0, vy: 0, phase: 4.2, alive: true, kind: "moth" }
   ];
 
   const checkpoints = [
@@ -150,6 +153,8 @@
   let audioContext = null;
   let best = readBest();
   let selectedCharacter = "pip";
+  let currentBiomeIndex = 0;
+  let zoneToastUntil = 0;
 
   function getBiomeAt(x) {
     return biomes.find(biome => x >= biome.start && x < biome.end) || biomes[biomes.length - 1];
@@ -253,9 +258,17 @@
     player.x = 74; player.y = FLOOR_Y - player.h; player.vx = 0; player.vy = 0;
     player.grounded = false; player.facing = 1; player.coyote = 0; player.jumpBuffer = 0; player.invulnerable = 0;
     cameraX = 0; collected = 0; lives = 3;
+    currentBiomeIndex = 0;
+    zoneToast.classList.remove("is-visible");
+    zoneToastUntil = 0;
     checkpoints.forEach(checkpoint => { checkpoint.active = false; });
     shardSpots.forEach(shard => { shard.collected = false; });
-    enemies.forEach(enemy => { enemy.alive = true; });
+    enemies.forEach(enemy => {
+      enemy.alive = true;
+      if (enemy.kind === "moth") {
+        enemy.x = enemy.homeX; enemy.y = enemy.homeY; enemy.vx = 0; enemy.vy = 0;
+      }
+    });
     particles.length = 0;
     updateHud();
   }
@@ -264,9 +277,22 @@
     shardCount.textContent = String(collected).padStart(2, "0");
     livesDisplay.setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"}`);
     [...livesDisplay.children].forEach((heart, index) => heart.classList.toggle("lost", index >= lives));
-    const zone = getBiomeAt(player.x).name;
-    progressLabel.textContent = zone;
-    worldName.textContent = zone;
+    const biomeIndex = biomes.findIndex(biome => player.x >= biome.start && player.x < biome.end);
+    const biome = biomes[biomeIndex < 0 ? biomes.length - 1 : biomeIndex];
+    progressLabel.textContent = biome.name;
+    worldName.textContent = biome.name;
+    if (biomeIndex !== currentBiomeIndex) {
+      currentBiomeIndex = biomeIndex;
+      if (state === "playing" && biomeIndex > 0) {
+        zoneToast.textContent = `NOW ENTERING · ${biome.name}`;
+        zoneToast.classList.add("is-visible");
+        zoneToastUntil = elapsed + 2600;
+      }
+    }
+    if (zoneToastUntil && elapsed > zoneToastUntil) {
+      zoneToast.classList.remove("is-visible");
+      zoneToastUntil = 0;
+    }
   }
 
   function playTone(frequency, duration = .08, type = "sine", volume = .045) {
@@ -343,6 +369,15 @@
     }
     for (const enemy of enemies) {
       if (!enemy.alive) continue;
+      if (enemy.kind === "moth") {
+        const distance = Math.hypot(player.x + player.w / 2 - enemy.x, player.y + player.h / 2 - enemy.y);
+        if (distance < 27 && player.invulnerable <= 0) {
+          burst(enemy.x, enemy.y, "#f4e3bf", 10);
+          respawn();
+          return;
+        }
+        continue;
+      }
       const overlaps = player.x + player.w - 5 > enemy.x - 12 && player.x + 5 < enemy.x + 12 &&
         player.y + player.h > enemy.y - 20 && player.y + 5 < enemy.y + 2;
       if (!overlaps) continue;
@@ -415,6 +450,26 @@
 
     enemies.forEach(enemy => {
       if (!enemy.alive) return;
+      if (enemy.kind === "moth") {
+        const dx = player.x + player.w / 2 - enemy.x;
+        const dy = player.y + player.h / 2 - enemy.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance < 560 && distance > 1) {
+          const speed = 2.15;
+          enemy.vx += (dx / distance * speed - enemy.vx) * .045 * step;
+          enemy.vy += (dy / distance * speed - enemy.vy) * .045 * step;
+        } else {
+          const homeX = enemy.homeX + Math.sin(elapsed * .0007 + enemy.phase) * 42;
+          const homeY = enemy.homeY + Math.sin(elapsed * .0014 + enemy.phase) * 20;
+          enemy.vx += (homeX - enemy.x) * .008 * step;
+          enemy.vy += (homeY - enemy.y) * .008 * step;
+          enemy.vx *= Math.pow(.96, step);
+          enemy.vy *= Math.pow(.96, step);
+        }
+        enemy.x = Math.max(0, Math.min(WORLD_WIDTH, enemy.x + enemy.vx * step));
+        enemy.y = Math.max(115, Math.min(FLOOR_Y - 36, enemy.y + enemy.vy * step));
+        return;
+      }
       enemy.x += enemy.vx * step;
       if (enemy.x < enemy.min || enemy.x > enemy.max) enemy.vx *= -1;
     });

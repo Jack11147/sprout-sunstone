@@ -169,6 +169,26 @@ kbd { border: 1px solid #526170; border-radius: 3px; padding: 2px 4px; color: #b
 .hearts .lost { opacity: .3; }
 
 .stage.is-overlay .hud, .stage.is-overlay .touch-controls { visibility: hidden; }
+.zone-toast {
+  position: absolute;
+  top: 54px;
+  left: 50%;
+  padding: 8px 14px;
+  border: 1px solid #ffffff72;
+  border-radius: 20px;
+  color: #fff9e9;
+  background: #193b4db8;
+  box-shadow: 0 3px 14px #18334328;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -8px);
+  transition: opacity .25s ease, transform .25s ease;
+  white-space: nowrap;
+  font: 500 9px var(--mono);
+  letter-spacing: .12em;
+}
+.zone-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.stage.is-overlay .zone-toast { visibility: hidden; }
 
 .overlay {
   position: absolute;
@@ -348,6 +368,7 @@ kbd { border: 1px solid #526170; border-radius: 3px; padding: 2px 4px; color: #b
   .icon-button { width: 25px; }
   .hud { top: 7px; left: 7px; right: 7px; }
   .hud-center { gap: 4px; padding: 6px; font-size: 6px; }
+  .zone-toast { top: 38px; padding: 6px 10px; font-size: 7px; }
   .hud-pill { min-width: 64px; height: 23px; gap: 4px; padding: 0 6px; }
   .hud-label { font-size: 6px; }
   .hud-icon { font-size: 11px; }
