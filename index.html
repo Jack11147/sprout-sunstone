@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101c32">
+    <meta name="description" content="Explore the Sunmeadow in Sprout & the Sunstone, a charming original browser platform game.">
+    <title>Sprout &amp; the Sunstone — A little platform adventure</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="game.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <a class="brand" href="./" aria-label="Sprout and the Sunstone home">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span>little<span class="brand-dot">.</span>adventures</span>
+        </a>
+        <p class="edition">A SUNMEADOW STORY <span>·</span> 01</p>
+        <a class="how-to" href="#controls">HOW TO PLAY <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <section class="intro" aria-labelledby="game-title">
+        <div class="intro-copy">
+          <p class="eyebrow"><span class="eyebrow-sparkle">✳</span> A tiny hero. A big, bright world.</p>
+          <h1 id="game-title">Sprout <span>&amp;</span> the<br class="title-break"> Sunstone</h1>
+          <p class="lede">Hop through the Sunmeadow, gather its lost sunshards, and help Pip find the way home.</p>
+        </div>
+        <div class="intro-badge" aria-label="An original platform adventure">
+          <span class="badge-star" aria-hidden="true">✦</span>
+          <span>YOUR NEXT<br>FAVORITE<br>10 MINUTES</span>
+        </div>
+      </section>
+
+      <section class="game-frame" aria-label="Game">
+        <div class="game-toolbar">
+          <div class="world-label"><span class="world-dot"></span> SUNMEADOW <span class="toolbar-divider">/</span> THE WILDFLOWER WAY</div>
+          <div class="toolbar-actions">
+            <span class="toolbar-hint"><kbd>ESC</kbd> PAUSE</span>
+            <button class="icon-button" id="restart-button" type="button" aria-label="Restart game" title="Restart game">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>
+            </button>
+            <button class="icon-button" id="sound-button" type="button" aria-label="Turn sound on" title="Sound off">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5ZM16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="stage is-overlay">
+          <canvas id="game" width="960" height="540" aria-label="Sprout and the Sunstone platform game. Use arrow keys or A and D to move and Space or W to jump." tabindex="0"></canvas>
+          <div class="hud" aria-hidden="true">
+            <div class="hud-pill"><span class="hud-icon">✦</span><span id="shard-count">00</span><span class="hud-label">SHARDS</span></div>
+            <div class="hud-center"><span class="hud-world">WORLD 01</span><span class="hud-separator">·</span><span id="progress-label">THE WILDFLOWER WAY</span></div>
+            <div class="hud-pill hearts" id="lives" aria-label="3 lives"><span>♥</span><span>♥</span><span>♥</span></div>
+          </div>
+          <div class="overlay" id="overlay">
+            <div class="overlay-card">
+              <div class="card-flower" aria-hidden="true">✿</div>
+              <p class="overlay-kicker" id="overlay-kicker">A LITTLE PLATFORM ADVENTURE</p>
+              <h2 id="overlay-title">The meadow<br>is calling.</h2>
+              <p class="overlay-copy" id="overlay-copy">A bright new day, a winding trail, and one very brave little sprout.</p>
+              <button class="play-button" id="play-button" type="button"><span id="play-label">LET'S GO</span><span aria-hidden="true">→</span></button>
+              <p class="overlay-note" id="overlay-note">NO DOWNLOAD · JUST PLAY</p>
+            </div>
+          </div>
+          <div class="touch-controls" aria-label="Touch controls">
+            <div class="touch-move">
+              <button class="touch-button" data-control="left" type="button" aria-label="Move left">←</button>
+              <button class="touch-button" data-control="right" type="button" aria-label="Move right">→</button>
+            </div>
+            <button class="touch-button jump-button" data-control="jump" type="button" aria-label="Jump">JUMP <span>↑</span></button>
+          </div>
+        </div>
+
+        <div class="game-caption">
+          <span><span class="caption-sparkle">✦</span> A HANDMADE LITTLE WORLD FOR YOU</span>
+          <span class="caption-right">TAKE YOUR TIME. <span>THE MEADOW ISN'T GOING ANYWHERE.</span></span>
+        </div>
+      </section>
+
+      <section class="below-game" id="controls" aria-label="How to play">
+        <div class="controls-copy">
+          <span class="section-number">01 / THE BASICS</span>
+          <h2>Light feet.<br><em>Brave heart.</em></h2>
+        </div>
+        <div class="control-list">
+          <div class="control-item">
+            <span class="control-glyph" aria-hidden="true">← →</span>
+            <span class="control-detail"><strong>WANDER</strong><small>Arrow keys or A / D</small></span>
+          </div>
+          <div class="control-item">
+            <span class="control-glyph jump-glyph" aria-hidden="true">↑</span>
+            <span class="control-detail"><strong>LEAP</strong><small>Space, W, or ↑</small></span>
+          </div>
+          <div class="control-item">
+            <span class="control-glyph pause-glyph" aria-hidden="true">ESC</span>
+            <span class="control-detail"><strong>TAKE A BREATHER</strong><small>Pause whenever you like</small></span>
+          </div>
+        </div>
+        <p class="mobile-note"><span aria-hidden="true">☝</span> On a phone? Use the buttons in the meadow.</p>
+      </section>
+
+      <footer class="footer">
+        <span>MADE WITH <span class="footer-heart">♥</span> AND A LITTLE SUNSHINE</span>
+        <span>AN ORIGINAL BROWSER GAME <span class="footer-sun">☼</span></span>
+      </footer>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
