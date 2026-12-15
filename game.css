@@ -120,6 +120,7 @@ h1 > span { color: var(--mint); }
 .world-label, .toolbar-actions { display: flex; align-items: center; }
 .world-dot { width: 7px; height: 7px; margin-right: 9px; border-radius: 50%; background: #a7dcaa; box-shadow: 0 0 10px #8ee6a580; }
 .toolbar-divider { margin: 0 8px; color: #59697a; }
+.seed-label { margin-left: 8px; color: #71818e; font-size: 7px; letter-spacing: .06em; }
 .toolbar-actions { gap: 10px; }
 .toolbar-hint { display: flex; align-items: center; gap: 6px; margin-right: 4px; color: #82909c; font-size: 8px; }
 kbd { border: 1px solid #526170; border-radius: 3px; padding: 2px 4px; color: #bbc6ce; font: 8px var(--mono); }
@@ -162,6 +163,7 @@ kbd { border: 1px solid #526170; border-radius: 3px; padding: 2px 4px; color: #b
 .hud-icon { color: #ffe083; font-size: 13px; }
 #shard-count { font-size: 10px; }
 .hud-label { color: #e4f1ed; font-size: 8px; }
+.hud-best { margin-left: 3px; padding-left: 7px; border-left: 1px solid #ffffff55; color: #fff1bd; font-size: 7px; white-space: nowrap; }
 .hud-center { display: flex; align-items: center; gap: 9px; padding: 8px 13px; border: 1px solid #ffffff38; border-radius: 20px; background: #173a4d47; backdrop-filter: blur(7px); font-size: 8px; }
 .hud-world { color: #fff1bd; }
 .hud-separator { opacity: .6; }
@@ -372,6 +374,7 @@ kbd { border: 1px solid #526170; border-radius: 3px; padding: 2px 4px; color: #b
   .hud-pill { min-width: 64px; height: 23px; gap: 4px; padding: 0 6px; }
   .hud-label { font-size: 6px; }
   .hud-icon { font-size: 11px; }
+  .hud-best { display: none; }
   .hearts { min-width: 57px; gap: 4px; font-size: 11px; }
   .touch-controls { right: 9px; bottom: 9px; left: 9px; }
   .touch-button { width: 42px; height: 42px; }

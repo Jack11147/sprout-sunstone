@@ -34,9 +34,12 @@
 
       <section class="game-frame" aria-label="Game">
         <div class="game-toolbar">
-          <div class="world-label"><span class="world-dot"></span> SUNMEADOW <span class="toolbar-divider">/</span> <span id="world-name">THE WILDFLOWER WAY</span></div>
+          <div class="world-label"><span class="world-dot"></span> SUNMEADOW <span class="toolbar-divider">/</span> <span id="world-name">THE WILDFLOWER WAY</span> <span class="seed-label" id="seed-label"></span></div>
           <div class="toolbar-actions">
             <span class="toolbar-hint"><kbd>ESC</kbd> PAUSE</span>
+            <button class="icon-button" id="new-level-button" type="button" aria-label="Generate a new level" title="Generate a new level">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg>
+            </button>
             <button class="icon-button" id="restart-button" type="button" aria-label="Restart game" title="Restart game">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>
             </button>
@@ -49,7 +52,7 @@
         <div class="stage is-overlay">
           <canvas id="game" width="960" height="540" aria-label="Sprout and the Sunstone platform game. Use arrow keys or A and D to move and Space or W to jump." tabindex="0"></canvas>
           <div class="hud" aria-hidden="true">
-            <div class="hud-pill"><span class="hud-icon">✦</span><span id="shard-count">00</span><span class="hud-label">SHARDS</span></div>
+            <div class="hud-pill"><span class="hud-icon">✦</span><span id="shard-count">00</span><span class="hud-label">SHARDS</span><span class="hud-best" id="best-count">BEST 00</span></div>
             <div class="hud-center"><span class="hud-world">WORLD 01</span><span class="hud-separator">·</span><span id="progress-label">THE WILDFLOWER WAY</span></div>
             <div class="hud-pill hearts" id="lives" aria-label="3 lives"><span>♥</span><span>♥</span><span>♥</span></div>
           </div>

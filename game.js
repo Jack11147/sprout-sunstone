@@ -12,11 +12,14 @@
   const overlayKicker = document.getElementById("overlay-kicker");
   const overlayNote = document.getElementById("overlay-note");
   const shardCount = document.getElementById("shard-count");
+  const bestCount = document.getElementById("best-count");
   const progressLabel = document.getElementById("progress-label");
   const livesDisplay = document.getElementById("lives");
   const soundButton = document.getElementById("sound-button");
   const worldName = document.getElementById("world-name");
   const zoneToast = document.getElementById("zone-toast");
+  const seedLabel = document.getElementById("seed-label");
+  const newLevelButton = document.getElementById("new-level-button");
   const characterPicker = document.querySelector(".character-picker");
 
   const WIDTH = 960;
@@ -25,9 +28,9 @@
   const GRAVITY = 0.62;
   const FLOOR_Y = 472;
   const characters = {
-    pip: { name: "Pip", skin: "#efc69a", hood: "#668e61", leaf: "#8fb978", cape: "#e28c66", boots: "#765346", accent: "#d98772", style: "leaf" },
-    fern: { name: "Fern", skin: "#d99c78", hood: "#467b83", leaf: "#83c2b1", cape: "#758fc0", boots: "#514c68", accent: "#f0d47a", style: "twin" },
-    moss: { name: "Moss", skin: "#f0d0a6", hood: "#9b6949", leaf: "#d7a950", cape: "#78966d", boots: "#624e45", accent: "#e58d70", style: "flower" }
+    pip: { name: "Pip", skin: "#efc69a", hood: "#668e61", leaf: "#8fb978", cape: "#e28c66", boots: "#765346", accent: "#d98772", style: "leaf", speed: 4.6, jump: 13.1 },
+    fern: { name: "Fern", skin: "#d99c78", hood: "#467b83", leaf: "#83c2b1", cape: "#758fc0", boots: "#514c68", accent: "#f0d47a", style: "twin", speed: 5.1, jump: 12.4 },
+    moss: { name: "Moss", skin: "#f0d0a6", hood: "#9b6949", leaf: "#d7a950", cape: "#78966d", boots: "#624e45", accent: "#e58d70", style: "flower", speed: 4.2, jump: 14.0 }
   };
 
   const biomes = [
@@ -238,7 +241,15 @@
     { x: 6370, active: false },
     { x: 8720, active: false }
   ];
-  const generatedLevel = new LevelGenerator(Date.now() ^ Math.floor(Math.random() * 0xffffffff)).generate({
+  function readLevelSeed() {
+    const match = window.location.hash.match(/^#seed=(\d+)$/);
+    if (match) return Number(match[1]) >>> 0;
+    return (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+  }
+
+  const levelSeed = readLevelSeed();
+  seedLabel.textContent = `SEED ${levelSeed}`;
+  const generatedLevel = new LevelGenerator(levelSeed).generate({
     worldWidth: WORLD_WIDTH,
     floorY: FLOOR_Y,
     biomes,
@@ -248,8 +259,16 @@
   platforms.push(...generatedLevel.platforms);
   spikes.push(...generatedLevel.spikes);
 
+  const movingPlatforms = [
+    { x: 1880, baseX: 1880, y: 300, w: 118, range: 72, speed: .0015, phase: .2, dx: 0 },
+    { x: 3840, baseX: 3840, y: 270, w: 126, range: 58, speed: .0011, phase: 1.7, dx: 0 },
+    { x: 6290, baseX: 6290, y: 292, w: 122, range: 82, speed: .0013, phase: 3.1, dx: 0 },
+    { x: 8550, baseX: 8550, y: 278, w: 128, range: 68, speed: .0014, phase: 2.4, dx: 0 },
+    { x: 10300, baseX: 10300, y: 285, w: 120, range: 76, speed: .0012, phase: 4.4, dx: 0 }
+  ];
+
   const input = { left: false, right: false, jump: false };
-  const player = { x: 74, y: FLOOR_Y - 44, w: 30, h: 42, vx: 0, vy: 0, grounded: false, facing: 1, coyote: 0, jumpBuffer: 0, invulnerable: 0, anim: 0 };
+  const player = { x: 74, y: FLOOR_Y - 44, w: 30, h: 42, vx: 0, vy: 0, grounded: false, facing: 1, coyote: 0, jumpBuffer: 0, invulnerable: 0, anim: 0, onMovingPlatform: null };
   const particles = [];
 
   let state = "title";
@@ -293,7 +312,9 @@
       option.classList.toggle("is-selected", selected);
       option.setAttribute("aria-pressed", String(selected));
     });
-    overlayCopy.textContent = `${characters[id].name} is ready for a bright new day, a winding trail, and a little adventure.`;
+    const character = characters[id];
+    const trait = id === "fern" ? "Quick feet" : id === "moss" ? "Extra-high leaps" : "Balanced adventure";
+    overlayCopy.textContent = `${character.name} is ready — ${trait} for a bright new trail.`;
   }
 
   function readBest() {
@@ -366,6 +387,7 @@
   function resetGame() {
     player.x = 74; player.y = FLOOR_Y - player.h; player.vx = 0; player.vy = 0;
     player.grounded = false; player.facing = 1; player.coyote = 0; player.jumpBuffer = 0; player.invulnerable = 0;
+    player.onMovingPlatform = null;
     cameraX = 0; collected = 0; lives = 3;
     currentBiomeIndex = 0;
     zoneToast.classList.remove("is-visible");
@@ -384,6 +406,7 @@
 
   function updateHud() {
     shardCount.textContent = String(collected).padStart(2, "0");
+    bestCount.textContent = `BEST ${String(best).padStart(2, "0")}`;
     livesDisplay.setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"}`);
     [...livesDisplay.children].forEach((heart, index) => heart.classList.toggle("lost", index >= lives));
     const biomeIndex = biomes.findIndex(biome => player.x >= biome.start && player.x < biome.end);
@@ -435,17 +458,20 @@
 
   function landOnPlatform(previousBottom) {
     let landing = null;
-    for (const platform of platforms) {
+    for (const platform of [...platforms, ...movingPlatforms]) {
       if (player.vy >= 0 && previousBottom <= platform.y && player.y + player.h >= platform.y &&
           player.x + player.w > platform.x && player.x < platform.x + platform.w) {
         if (!landing || platform.y < landing.y) landing = platform;
       }
     }
     if (landing) {
+      const wasAirborne = !player.grounded;
       player.y = landing.y - player.h;
       player.vy = 0;
       player.grounded = true;
       player.coyote = 8;
+      player.onMovingPlatform = movingPlatforms.includes(landing) ? landing : null;
+      if (wasAirborne) burst(player.x + player.w / 2, player.y + player.h, "#d7dcaa", 7);
       return true;
     }
     return false;
@@ -506,6 +532,14 @@
     if (state !== "playing") return;
     elapsed += delta;
     const step = Math.min(delta / 16.67, 2);
+    movingPlatforms.forEach(platform => {
+      const previousX = platform.x;
+      platform.x = platform.baseX + Math.sin(elapsed * platform.speed + platform.phase) * platform.range;
+      platform.dx = platform.x - previousX;
+    });
+    if (player.onMovingPlatform) {
+      player.x += player.onMovingPlatform.dx * step;
+    }
     player.anim += step * (Math.abs(player.vx) > .3 ? .18 : .04);
     if (player.invulnerable > 0) player.invulnerable -= step;
     if (input.jump) player.jumpBuffer = 9;
@@ -514,7 +548,8 @@
     const direction = Number(input.right) - Number(input.left);
     if (direction) {
       player.vx += direction * .72 * step;
-      player.vx = Math.max(-4.6, Math.min(4.6, player.vx));
+      const maxSpeed = characters[selectedCharacter].speed;
+      player.vx = Math.max(-maxSpeed, Math.min(maxSpeed, player.vx));
       player.facing = direction;
     } else {
       player.vx *= Math.pow(.79, step);
@@ -524,12 +559,14 @@
     if (player.grounded) player.coyote = 8;
     else player.coyote = Math.max(0, player.coyote - step);
     if (player.jumpBuffer > 0 && player.coyote > 0) {
-      player.vy = -13.1;
+      player.vy = -characters[selectedCharacter].jump;
       player.grounded = false;
       player.coyote = 0;
       player.jumpBuffer = 0;
+      burst(player.x + player.w / 2, player.y + player.h, "#dce8b6", 5);
       playTone(410, .09, "sine");
     }
+    if (!input.jump && player.vy < -5.5) player.vy *= 0.86;
 
     player.x += player.vx * step;
     player.x = Math.max(0, Math.min(WORLD_WIDTH - player.w, player.x));
@@ -537,6 +574,7 @@
     player.vy = Math.min(14, player.vy + GRAVITY * step);
     player.y += player.vy * step;
     player.grounded = false;
+    player.onMovingPlatform = null;
     landOnPlatform(previousBottom);
 
     if (player.y > HEIGHT + 95) respawn();
@@ -559,12 +597,14 @@
 
     enemies.forEach(enemy => {
       if (!enemy.alive) return;
+      const biomeIndex = biomes.findIndex(biome => enemy.x >= biome.start && enemy.x < biome.end);
+      const difficulty = 1 + Math.max(0, biomeIndex) * .12;
       if (enemy.kind === "moth") {
         const dx = player.x + player.w / 2 - enemy.x;
         const dy = player.y + player.h / 2 - enemy.y;
         const distance = Math.hypot(dx, dy);
         if (distance < 560 && distance > 1) {
-          const speed = 2.15;
+          const speed = 2.15 * difficulty;
           enemy.vx += (dx / distance * speed - enemy.vx) * .045 * step;
           enemy.vy += (dy / distance * speed - enemy.vy) * .045 * step;
         } else {
@@ -579,7 +619,7 @@
         enemy.y = Math.max(115, Math.min(FLOOR_Y - 36, enemy.y + enemy.vy * step));
         return;
       }
-      enemy.x += enemy.vx * step;
+      enemy.x += enemy.vx * difficulty * step;
       if (enemy.x < enemy.min || enemy.x > enemy.max) enemy.vx *= -1;
     });
     collideHazards();
@@ -596,6 +636,7 @@
     updateHud();
     if (player.x > 11935) {
       saveBest();
+      playTone(880, .24, "sine", .055);
       setOverlay("won");
       updateHud();
     }
@@ -698,6 +739,7 @@
 
     drawCreek();
     platforms.forEach(drawTerrain);
+    drawMovingPlatforms();
 
     drawSpikes();
     drawCheckPoints();
@@ -708,6 +750,30 @@
     drawPlayer();
     drawParticles();
     ctx.restore();
+  }
+
+  function drawMovingPlatforms() {
+    movingPlatforms.forEach(platform => {
+      const biome = getBiomeAt(platform.x);
+      ctx.save();
+      ctx.fillStyle = "#76543b";
+      roundRect(platform.x, platform.y + 7, platform.w, 31, 7);
+      ctx.fill();
+      ctx.fillStyle = biome.grass;
+      roundRect(platform.x, platform.y, platform.w, 12, [6, 6, 2, 2]);
+      ctx.fill();
+      ctx.fillStyle = "#d7c7a1";
+      ctx.globalAlpha = .45;
+      ctx.fillRect(platform.x + 12, platform.y + 17, platform.w - 24, 3);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#fff1b0";
+      ctx.beginPath();
+      ctx.moveTo(platform.x + 10, platform.y + 1);
+      ctx.lineTo(platform.x + 16, platform.y - 6);
+      ctx.lineTo(platform.x + 22, platform.y + 1);
+      ctx.fill();
+      ctx.restore();
+    });
   }
 
   function drawTerrain(platform) {
@@ -991,6 +1057,11 @@
     else startGame();
   });
   document.getElementById("restart-button").addEventListener("click", startGame);
+  newLevelButton.addEventListener("click", () => {
+    const seed = (Math.floor(Math.random() * 0xffffffff) ^ Date.now()) >>> 0;
+    window.location.hash = `seed=${seed}`;
+    window.location.reload();
+  });
   characterPicker.querySelectorAll(".character-option").forEach(option => {
     option.addEventListener("click", () => chooseCharacter(option.dataset.character));
   });
